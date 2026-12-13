@@ -1,0 +1,14 @@
+*
+!package.json
+!package-lock.json
+!server
+!server/**
+!public
+!public/**
+!web
+!web/**
+!scripts
+!scripts/build.mjs
+!scripts/trunks.mjs
+!LICENSE
+!LICENSE-MIT

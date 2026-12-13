@@ -1,0 +1,9 @@
+{
+  "provider": "telnyx",
+  "numbers": ["+14155550111"],
+  "sourceNetworks": [],
+  "address": "sip.telnyx.com",
+  "transport": "tcp",
+  "username": "",
+  "password": ""
+}

@@ -1,0 +1,64 @@
+name: switchboard-check
+networks:
+  private:
+    internal: true
+services:
+  db:
+    image: valkey/valkey:8-alpine
+    networks: [private]
+    command: ["valkey-server", "--bind", "127.0.0.1", "--port", "6382", "--save", ""]
+    tmpfs: ["/data"]
+  livekit:
+    image: livekit/livekit-server:v1.14.0
+    network_mode: service:db
+    environment:
+      LIVEKIT_CONFIG: |
+        bind_addresses: ["127.0.0.1"]
+        rtc:
+          use_external_ip: false
+          enable_loopback_candidate: true
+          tcp_port: 7881
+          udp_port: 7882
+        turn:
+          enabled: true
+          udp_port: 3478
+          tls_port: 0
+        redis:
+          address: 127.0.0.1:6382
+        token_revocation:
+          enabled: true
+        keys:
+          localtest: isolated-test-credential-never-use-publicly
+        logging:
+          level: warn
+  sip:
+    image: livekit/sip:v1.28.0
+    network_mode: service:db
+    depends_on: [livekit]
+    environment:
+      SIP_CONFIG_BODY: |
+        api_key: localtest
+        api_secret: isolated-test-credential-never-use-publicly
+        ws_url: ws://127.0.0.1:7880
+        redis:
+          address: 127.0.0.1:6382
+        sip_port: 5060
+        rtp_port: 10000-20000
+        use_external_ip: false
+        logging:
+          level: warn
+  check:
+    image: switchboard-sip-check:local
+    pull_policy: never
+    network_mode: service:db
+    depends_on: [livekit,sip]
+    volumes:
+      - ./sip.mjs:/app/verify.mjs:ro
+    command: ["node", "verify.mjs"]
+    environment:
+      LIVEKIT_API_KEY: localtest
+      LIVEKIT_API_SECRET: isolated-test-credential-never-use-publicly
+      LIVEKIT_URL: wss://voice.example.invalid
+      LIVEKIT_INTERNAL_URL: http://127.0.0.1:7880
+      PUBLIC_URL: https://desk.example.invalid
+      ADMIN_KEY: isolated-host-test-secret-never-use-publicly

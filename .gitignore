@@ -1,0 +1,23 @@
+node_modules/
+data/
+.local/
+.env
+.env.*
+!.env.example
+dist/
+test-results/
+*.log
+.DS_Store
+
+carrier.json
+
+# Private keys, local databases and packaged deployments
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.zip

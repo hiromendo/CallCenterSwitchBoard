@@ -1,0 +1,8 @@
+{
+  "numbers": ["+14155550100", "+14155550101", "+14155550102"],
+  "sourceNetworks": ["192.0.2.0/24"],
+  "address": "termination.your-carrier.invalid",
+  "transport": "tcp",
+  "username": "",
+  "password": ""
+}
